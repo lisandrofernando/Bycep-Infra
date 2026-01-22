@@ -1,0 +1,38 @@
+{
+    "TrainingModule": "Azure with  AzureDevops",
+    "Duration": "60 Days",
+    "Modules": [
+        "Azure Devops",
+        "Azure Admin",
+        "Github Actions",
+        "GitLab",
+        "Jenkins",
+        "ARMTemplates",
+        "Terraform",
+        "Docker",
+        "AzureKubernetesServices"
+    ],
+    "Address": {
+        "Doornumber": 123,
+        "Location": "Boston",
+        "City": "Brookton"
+    },
+    "participants": [
+        {
+            "Name": "Emma",
+            "Location": "Monterrey",
+            "IsAzureAdmin": true
+        },
+         {
+            "Name": "Emma",
+            "Location": "Monterrey",
+            "IsAzureAdmin": true
+        },
+         {
+            "Name": "Emma",
+            "Location": "Monterrey",
+            "IsAzureAdmin": true
+        }
+    ]
+
+}

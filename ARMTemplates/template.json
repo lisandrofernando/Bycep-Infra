@@ -1,0 +1,45 @@
+ {
+        "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+        "contentVersion": "1.0.0.0",
+        "parameters": {
+            "storage_account_name": {
+                "type": "string",
+                "defaultValue": "defaultValue",
+                "metadata": {
+                    "description": "Name of the storage account"
+                }
+            }, 
+                "location": {
+                    "type": "string",
+                    "defaultValue": "[resourceGroup().location]",
+                    "metadata": {
+                        "description": "Location for all resources."
+                    }
+            }
+        },
+        "variables": {
+            "tags":{
+                "Project": "ARMTemplates",
+                "Environment": "Development",
+                "displayName": "[parameters('storage_account_name')]"
+            }
+        },
+        "resources": [
+            {
+                "name": "[parameters('storage_account_name')]",
+                "type": "Microsoft.Storage/storageAccounts",
+                "apiVersion": "2015-06-15",
+                "location": "[resourceGroup().location]",
+                "tags": "[variables('tags')]",
+                "properties": {
+                    "accountType": "Standard_LRS"
+                }
+            }
+        ],
+        "outputs": {
+            "storageAccountName": {
+                "type": "string",
+                "value": "[parameters('storage_account_name')]"
+            }
+        }
+    }

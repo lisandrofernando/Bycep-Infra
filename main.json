@@ -1,0 +1,192 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "languageVersion": "2.0",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.39.26.7824",
+      "templateHash": "11961011313691875245"
+    }
+  },
+  "parameters": {
+    "storage_account_name": {
+      "type": "string"
+    },
+    "location_name": {
+      "type": "string"
+    },
+    "virtual_machine_name": {
+      "type": "string"
+    },
+    "virtual_machine_size": {
+      "type": "string"
+    },
+    "adminuser": {
+      "type": "string"
+    },
+    "adminpassword": {
+      "type": "securestring"
+    }
+  },
+  "variables": {
+    "virtual_network_name": "deepvision-vnet",
+    "virtual_network_address": [
+      "192.168.0.0/24"
+    ],
+    "subnet_name": "deepvision-snet",
+    "subnet_address_prefix": "192.168.0.0/24",
+    "network_security_group_name": "deepvision-nsg",
+    "public_ip_name": "deepvision-pip",
+    "network_interface_name": "deepvision-nic"
+  },
+  "resources": {
+    "storageaccount": {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2021-02-01",
+      "name": "[parameters('storage_account_name')]",
+      "location": "[parameters('location_name')]",
+      "kind": "StorageV2",
+      "sku": {
+        "name": "Standard_LRS"
+      }
+    },
+    "virtualNetwork": {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2019-11-01",
+      "name": "[variables('virtual_network_name')]",
+      "location": "[parameters('location_name')]",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": "[variables('virtual_network_address')]"
+        },
+        "subnets": [
+          {
+            "name": "[variables('subnet_name')]",
+            "properties": {
+              "addressPrefix": "[variables('subnet_address_prefix')]",
+              "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', variables('network_security_group_name'))]"
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "networkSecurityGroup"
+      ]
+    },
+    "networkSecurityGroup": {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2019-11-01",
+      "name": "[variables('network_security_group_name')]",
+      "location": "[parameters('location_name')]",
+      "properties": {
+        "securityRules": [
+          {
+            "name": "RDP",
+            "properties": {
+              "description": "RDP Allow",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "3389",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "access": "Allow",
+              "priority": 100,
+              "direction": "Inbound"
+            }
+          },
+          {
+            "name": "HTTP",
+            "properties": {
+              "description": "HTTP Allow",
+              "protocol": "Tcp",
+              "sourcePortRange": "*",
+              "destinationPortRange": "80",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "access": "Allow",
+              "priority": 200,
+              "direction": "Inbound"
+            }
+          }
+        ]
+      }
+    },
+    "publicIPAddress": {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2019-11-01",
+      "name": "[variables('public_ip_name')]",
+      "location": "[parameters('location_name')]",
+      "properties": {
+        "publicIPAllocationMethod": "Dynamic"
+      }
+    },
+    "networkInterface": {
+      "type": "Microsoft.Network/networkInterfaces",
+      "apiVersion": "2020-11-01",
+      "name": "[variables('network_interface_name')]",
+      "location": "[parameters('location_name')]",
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "[variables('network_interface_name')]",
+            "properties": {
+              "privateIPAllocationMethod": "Dynamic",
+              "subnet": {
+                "id": "[format('{0}/subnets/{1}', resourceId('Microsoft.Network/virtualNetworks', variables('virtual_network_name')), variables('subnet_name'))]"
+              },
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', variables('public_ip_name'))]"
+              }
+            }
+          }
+        ]
+      },
+      "dependsOn": [
+        "publicIPAddress",
+        "virtualNetwork"
+      ]
+    },
+    "windowsVM": {
+      "type": "Microsoft.Compute/virtualMachines",
+      "apiVersion": "2020-12-01",
+      "name": "[parameters('virtual_machine_name')]",
+      "location": "[parameters('location_name')]",
+      "properties": {
+        "hardwareProfile": {
+          "vmSize": "[parameters('virtual_machine_size')]"
+        },
+        "osProfile": {
+          "computerName": "[parameters('virtual_machine_name')]",
+          "adminUsername": "[parameters('adminuser')]",
+          "adminPassword": "[parameters('adminpassword')]"
+        },
+        "storageProfile": {
+          "imageReference": {
+            "publisher": "MicrosoftWindowsServer",
+            "offer": "WindowsServer",
+            "sku": "2019-Datacenter",
+            "version": "latest"
+          },
+          "osDisk": {
+            "name": "[format('{0}-osdisk', parameters('virtual_machine_name'))]",
+            "caching": "ReadWrite",
+            "createOption": "FromImage"
+          }
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('network_interface_name'))]"
+            }
+          ]
+        }
+      },
+      "dependsOn": [
+        "networkInterface"
+      ]
+    }
+  }
+}
